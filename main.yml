@@ -1,0 +1,28 @@
+---
+- hosts: all
+  become: yes
+
+  tasks:
+    - name: make sure openssl and openssh are latest
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: latest
+        update_cache: yes
+      loop:
+        - openssh-server
+        - openssl
+
+    - name: check if docker is installed
+      ansible.builtin.command: docker --version
+      register: output
+      ignore_errors: yes
+
+    - name: install docker
+      ansible.builtin.apt:
+       name: docker.io
+       state: present
+      when:
+       output.failed 
+
+        
+      
